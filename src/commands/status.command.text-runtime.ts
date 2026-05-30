@@ -1,36 +1,36 @@
 /** Runtime text-formatting re-exports for status command output. */
 export { formatCliCommand } from "../cli/command-format.js";
-/** Re-exported API for src/commands, starting with info. */
+/** Status command logging helper used by text runtime renderers. */
 export { info } from "../globals.js";
-/** Re-exported API for src/commands, starting with format Time Ago. */
+/** Relative time formatter used in status timestamps. */
 export { formatTimeAgo } from "../infra/format-time/format-relative.ts";
-/** Re-exported API for src/commands, starting with format Git Install Label. */
+/** Formats git install source labels for update/status output. */
 export { formatGitInstallLabel } from "../infra/update-check.js";
-/** Re-exported API for src/commands. */
+/** Memory cache/vector/FTS status summarizers. */
 export {
   resolveMemoryCacheSummary,
   resolveMemoryFtsState,
   resolveMemoryVectorState,
 } from "../memory-host-sdk/status.js";
-/** Re-exported API for src/commands. */
+/** Plugin compatibility summary formatters for status output. */
 export {
   formatPluginCompatibilityNotice,
   summarizePluginCompatibility,
 } from "../plugins/status.js";
-/** Re-exported API for src/commands, starting with get Terminal Table Width. */
+/** Terminal table sizing and rendering utilities for status sections. */
 export { getTerminalTableWidth, renderTable } from "../terminal/table.js";
-/** Re-exported API for src/commands, starting with theme. */
+/** Terminal color theme used by status text output. */
 export { theme } from "../terminal/theme.js";
-/** Re-exported API for src/commands, starting with format Health Channel Lines. */
+/** Health-channel line formatter reused by status views. */
 export { formatHealthChannelLines } from "./health-format.js";
-/** Re-exported API for src/commands, starting with group Channel Issues By Channel. */
+/** Groups channel issues for status-all channel rendering. */
 export { groupChannelIssuesByChannel } from "./status-all/channel-issues.js";
-/** Re-exported API for src/commands. */
+/** Channel table row and column builders for status-all output. */
 export {
   buildStatusChannelsTableRows,
   statusChannelsTableColumns,
 } from "./status-all/channels-table.js";
-/** Re-exported API for src/commands. */
+/** Overview, gateway, update, and service formatters for status surfaces. */
 export {
   buildStatusGatewaySurfaceValues,
   buildStatusOverviewSurfaceRows,
@@ -45,7 +45,7 @@ export {
   formatStatusTailscaleValue,
   resolveStatusDashboardUrl,
 } from "./status-all/format.js";
-/** Re-exported API for src/commands. */
+/** Compact duration, token, cache, and text formatters for status output. */
 export {
   formatDuration,
   formatKTokens,
@@ -53,5 +53,5 @@ export {
   formatTokensCompact,
   shortenText,
 } from "./status.format.js";
-/** Re-exported API for src/commands, starting with format Update Available Hint. */
+/** Formats the update-available hint shown in status output. */
 export { formatUpdateAvailableHint } from "./status.update.js";
