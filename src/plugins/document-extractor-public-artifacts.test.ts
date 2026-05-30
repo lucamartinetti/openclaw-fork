@@ -7,7 +7,7 @@ const { publicArtifactModule } = vi.hoisted(() => ({
 vi.mock("./public-surface-loader.js", () => ({
   loadBundledPluginPublicArtifactModuleSync: vi.fn(() => publicArtifactModule),
   resolveBundledPluginPublicArtifactPath: vi.fn(
-    () => "/repo/extensions/demo/document-extractor.ts",
+    () => "/repo/extensions/fuzzplugin/document-extractor.ts",
   ),
 }));
 
@@ -20,30 +20,51 @@ describe("loadBundledDocumentExtractorEntriesFromDir", () => {
     }
   });
 
-  it("isolates a throwing factory when another extractor factory succeeds", () => {
+  it("skips unreadable bundled document extractors while preserving healthy entries", () => {
     const extract = vi.fn();
     publicArtifactModule.createBrokenDocumentExtractor = () => {
-      throw new Error("native probe failed");
+      throw new Error("fuzzplugin native probe failed");
     };
-    publicArtifactModule.createPdfDocumentExtractor = () => ({
-      id: "pdf",
-      label: "PDF",
-      mimeTypes: ["application/pdf"],
-      extract,
-    });
+    publicArtifactModule.createFuzzDocumentExtractor = () =>
+      Object.create(null, {
+        id: {
+          enumerable: true,
+          get() {
+            throw new Error("fuzzplugin extractor id getter failed");
+          },
+        },
+        label: { enumerable: true, value: "Fuzz Document" },
+        mimeTypes: { enumerable: true, value: ["application/fuzz"] },
+        extract: { enumerable: true, value: vi.fn() },
+      });
+    publicArtifactModule.createMockDocumentExtractor = () =>
+      Object.create(null, {
+        id: { enumerable: true, value: "mockplugin" },
+        label: { enumerable: true, value: "Mock Document" },
+        mimeTypes: { enumerable: true, value: ["application/mock"] },
+        autoDetectOrder: { enumerable: true, value: 7 },
+        docsUrl: {
+          enumerable: true,
+          get() {
+            throw new Error("mockplugin docsUrl getter failed");
+          },
+        },
+        extract: { enumerable: true, value: extract },
+      });
 
     expect(
       loadBundledDocumentExtractorEntriesFromDir({
-        dirName: "demo",
-        pluginId: "demo",
+        dirName: "fuzzplugin",
+        pluginId: "fuzzplugin",
       }),
     ).toStrictEqual([
       {
-        id: "pdf",
-        label: "PDF",
-        mimeTypes: ["application/pdf"],
+        id: "mockplugin",
+        label: "Mock Document",
+        mimeTypes: ["application/mock"],
+        autoDetectOrder: 7,
         extract,
-        pluginId: "demo",
+        pluginId: "fuzzplugin",
       },
     ]);
   });
@@ -56,9 +77,9 @@ describe("loadBundledDocumentExtractorEntriesFromDir", () => {
 
     expect(() =>
       loadBundledDocumentExtractorEntriesFromDir({
-        dirName: "demo",
-        pluginId: "demo",
+        dirName: "fuzzplugin",
+        pluginId: "fuzzplugin",
       }),
-    ).toThrow("Unable to initialize document extractors for plugin demo");
+    ).toThrow("Unable to initialize document extractors for plugin fuzzplugin");
   });
 });
