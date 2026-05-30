@@ -1,4 +1,4 @@
-// tasks task registry store sqlite helpers and runtime behavior.
+// SQLite-backed task registry persistence and delivery-state helpers.
 import type { DatabaseSync, StatementSync } from "node:sqlite";
 import { requireNodeSqlite } from "../infra/node-sqlite.js";
 import { configureSqliteWalMaintenance, type SqliteWalMaintenance } from "../infra/sqlite-wal.js";
@@ -468,7 +468,7 @@ function withWriteTransaction(write: (statements: TaskRegistryStatements) => voi
   }
 }
 
-/** Reused helper for load Task Registry State From Sqlite behavior in src/tasks. */
+/** Loads all task records and delivery states into the in-memory registry snapshot shape. */
 export function loadTaskRegistryStateFromSqlite(): TaskRegistryStoreSnapshot {
   const { statements } = openTaskRegistryDatabase();
   const taskRows = statements.selectAll.all() as TaskRegistryRow[];
@@ -479,7 +479,7 @@ export function loadTaskRegistryStateFromSqlite(): TaskRegistryStoreSnapshot {
   };
 }
 
-/** Reused helper for list Task Registry Records By Owner Key From Sqlite behavior in src/tasks. */
+/** Lists persisted tasks for one owner key, preserving store-level row-to-record normalization. */
 export function listTaskRegistryRecordsByOwnerKeyFromSqlite(ownerKey: string): TaskRecord[] {
   const key = ownerKey.trim();
   if (!key) {
@@ -490,7 +490,7 @@ export function listTaskRegistryRecordsByOwnerKeyFromSqlite(ownerKey: string): T
   return rows.map(rowToTaskRecord);
 }
 
-/** Reused helper for save Task Registry State To Sqlite behavior in src/tasks. */
+/** Replaces SQLite registry contents with a full in-memory snapshot in one write transaction. */
 export function saveTaskRegistryStateToSqlite(snapshot: TaskRegistryStoreSnapshot) {
   withWriteTransaction((statements) => {
     statements.clearDeliveryStates.run();
@@ -504,13 +504,13 @@ export function saveTaskRegistryStateToSqlite(snapshot: TaskRegistryStoreSnapsho
   });
 }
 
-/** Reused helper for upsert Task Registry Record To Sqlite behavior in src/tasks. */
+/** Upserts a single task row without changing any existing delivery state. */
 export function upsertTaskRegistryRecordToSqlite(task: TaskRecord) {
   const store = openTaskRegistryDatabase();
   store.statements.upsertRow.run(bindTaskRecordBase(task));
 }
 
-/** Reused helper for upsert Task With Delivery State To Sqlite behavior in src/tasks. */
+/** Upserts a task row and its matching delivery state atomically. */
 export function upsertTaskWithDeliveryStateToSqlite(params: {
   task: TaskRecord;
   deliveryState?: TaskDeliveryState;
@@ -525,14 +525,14 @@ export function upsertTaskWithDeliveryStateToSqlite(params: {
   });
 }
 
-/** Reused helper for delete Task Registry Record From Sqlite behavior in src/tasks. */
+/** Deletes a task and any associated delivery state from the cached SQLite store. */
 export function deleteTaskRegistryRecordFromSqlite(taskId: string) {
   const store = openTaskRegistryDatabase();
   store.statements.deleteRow.run(taskId);
   store.statements.deleteDeliveryState.run(taskId);
 }
 
-/** Reused helper for delete Task And Delivery State From Sqlite behavior in src/tasks. */
+/** Deletes a task row and delivery row inside a write transaction. */
 export function deleteTaskAndDeliveryStateFromSqlite(taskId: string) {
   withWriteTransaction((statements) => {
     statements.deleteRow.run(taskId);
@@ -540,19 +540,19 @@ export function deleteTaskAndDeliveryStateFromSqlite(taskId: string) {
   });
 }
 
-/** Reused helper for upsert Task Delivery State To Sqlite behavior in src/tasks. */
+/** Stores delivery progress for a task without modifying the task registry row. */
 export function upsertTaskDeliveryStateToSqlite(state: TaskDeliveryState) {
   const store = openTaskRegistryDatabase();
   store.statements.replaceDeliveryState.run(bindTaskDeliveryState(state));
 }
 
-/** Reused helper for delete Task Delivery State From Sqlite behavior in src/tasks. */
+/** Removes delivery progress for a task while leaving the task record intact. */
 export function deleteTaskDeliveryStateFromSqlite(taskId: string) {
   const store = openTaskRegistryDatabase();
   store.statements.deleteDeliveryState.run(taskId);
 }
 
-/** Reused helper for close Task Registry Sqlite Store behavior in src/tasks. */
+/** Closes the cached SQLite database and WAL maintenance handles for test/process shutdown. */
 export function closeTaskRegistrySqliteStore() {
   if (!cachedDatabase) {
     return;
