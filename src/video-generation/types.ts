@@ -1,9 +1,10 @@
-// Shared types for video-generation types behavior.
+// Video generation provider contracts. These types define request/result
+// payloads, source assets, capability metadata, and normalization surfaces.
 import type { AuthProfileStore } from "../agents/auth-profiles/types.js";
 import type { OpenClawConfig } from "../config/types.openclaw.js";
 import type { MediaNormalizationEntry } from "../media-generation/normalization.types.js";
 
-/** Shared type for Generated Video Asset in src/video-generation. */
+/** Generated video output returned by a provider. */
 export type GeneratedVideoAsset = {
   /** Raw video bytes. Required for local delivery; omit when url is provided instead. */
   buffer?: Buffer;
@@ -16,7 +17,7 @@ export type GeneratedVideoAsset = {
   metadata?: Record<string, unknown>;
 };
 
-/** Shared type for Video Generation Resolution in src/video-generation. */
+/** Resolution labels accepted by video generation providers. */
 export type VideoGenerationResolution =
   | "360P"
   | "480P"
@@ -39,7 +40,7 @@ export type VideoGenerationAssetRole =
   | "reference_video"
   | "reference_audio";
 
-/** Shared type for Video Generation Source Asset in src/video-generation. */
+/** Input media asset passed to image/video/audio-to-video providers. */
 export type VideoGenerationSourceAsset = {
   url?: string;
   buffer?: Buffer;
@@ -57,13 +58,13 @@ export type VideoGenerationSourceAsset = {
   metadata?: Record<string, unknown>;
 };
 
-/** Shared type for Video Generation Provider Configured Context in src/video-generation. */
+/** Context providers use to decide whether they are configured. */
 export type VideoGenerationProviderConfiguredContext = {
   cfg?: OpenClawConfig;
   agentDir?: string;
 };
 
-/** Shared type for Video Generation Request in src/video-generation. */
+/** Normalized video generation request passed to provider implementations. */
 export type VideoGenerationRequest = {
   provider: string;
   model: string;
@@ -87,7 +88,7 @@ export type VideoGenerationRequest = {
   providerOptions?: Record<string, unknown>;
 };
 
-/** Shared type for Video Generation Model Capabilities Context in src/video-generation. */
+/** Context for resolving model-specific video generation capabilities. */
 export type VideoGenerationModelCapabilitiesContext = {
   provider: string;
   model: string;
@@ -97,20 +98,20 @@ export type VideoGenerationModelCapabilitiesContext = {
   timeoutMs?: number;
 };
 
-/** Shared type for Video Generation Result in src/video-generation. */
+/** Provider result containing generated videos and optional metadata. */
 export type VideoGenerationResult = {
   videos: GeneratedVideoAsset[];
   model?: string;
   metadata?: Record<string, unknown>;
 };
 
-/** Shared type for Video Generation Ignored Override in src/video-generation. */
+/** Request override ignored because the selected model cannot honor it. */
 export type VideoGenerationIgnoredOverride = {
   key: "size" | "aspectRatio" | "resolution" | "audio" | "watermark";
   value: string | boolean;
 };
 
-/** Shared type for Video Generation Mode in src/video-generation. */
+/** Video generation operation mode. */
 export type VideoGenerationMode = "generate" | "imageToVideo" | "videoToVideo";
 
 /**
@@ -159,14 +160,14 @@ export type VideoGenerationTransformCapabilities = VideoGenerationModeCapabiliti
   enabled: boolean;
 };
 
-/** Shared type for Video Generation Provider Capabilities in src/video-generation. */
+/** Provider-level capabilities plus optional per-mode overrides. */
 export type VideoGenerationProviderCapabilities = VideoGenerationModeCapabilities & {
   generate?: VideoGenerationModeCapabilities;
   imageToVideo?: VideoGenerationTransformCapabilities;
   videoToVideo?: VideoGenerationTransformCapabilities;
 };
 
-/** Shared type for Video Generation Normalization in src/video-generation. */
+/** Normalization maps for provider-specific video option aliases. */
 export type VideoGenerationNormalization = {
   size?: MediaNormalizationEntry<string>;
   aspectRatio?: MediaNormalizationEntry<string>;
@@ -174,7 +175,7 @@ export type VideoGenerationNormalization = {
   durationSeconds?: MediaNormalizationEntry<number>;
 };
 
-/** Shared type for Video Generation Provider in src/video-generation. */
+/** Runtime provider implementation registered for video generation. */
 export type VideoGenerationProvider = {
   id: string;
   aliases?: string[];
